@@ -362,7 +362,7 @@ dev = [
     { name = "pyproject-local-kernel" },
     { name = "python-lsp-ruff" },
     { name = "python-lsp-server" },
-    { name = "ruff" },
+    { name = "ruff", specifier = ">=0.17.7" },
 ]
 jupyter = [
     { name = "jupyter-ruff" },
