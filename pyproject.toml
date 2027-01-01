@@ -6,7 +6,7 @@ dependencies = ["ipywidgets"]
 
 [dependency-groups]
 dev = [
-    "ruff",
+    "ruff>=0.17.7",
     { include-group = "jupyter" },
     { include-group = "notebooks" },
 ]
@@ -107,16 +107,18 @@ executor = { type = "simple" }
 expr = """
 all([
     subprocess.run(
-        ["uv", "lock", "--upgrade", "--directory", str(pathlib.Path(file).parent)],
+        ["uv", "lock", "--upgrade", "--directory", str(path.parent)]
+        if path.name == "pyproject.toml"
+        else ["uv", "lock", "--upgrade", "--script", str(path.with_suffix(""))],
         check=False,
     ).returncode == 0
-    for file in subprocess.run(
+    for path in map(pathlib.Path, subprocess.run(
         ["git", "ls-files"],
         check=True,
         capture_output=True,
         text=True,
-    ).stdout.splitlines()
-    if pathlib.Path(file).name == "pyproject.toml"
+    ).stdout.splitlines())
+    if path.name == "pyproject.toml" or path.name.endswith(".py.lock")
 ])
 """
 imports = ["pathlib", "subprocess"]
@@ -147,18 +149,19 @@ ignore = [
     "DOC",
     "PTH",
     "any-type",
-    "if-else-block-instead-of-if-exp",
-    "incorrect-blank-line-before-class",
+    "docstring-section-name-without-colon",
+    "if-else-assignment-to-same-variable",
+    "incorrect-blank-line-before-class-docstring",
     "line-too-long",
     "logging-f-string",
+    "manual-path-read",
+    "manual-path-write",
     "missing-copyright-notice",
-    "missing-dashed-underline-after-section",
-    "missing-section-name-colon",
+    "missing-docstring-section-underline",
     "missing-trailing-comma",
-    "multi-line-summary-second-line",
+    "multiline-docstring-summary-on-first-line",
     "non-empty-init-module",
     "pytest-fixture-incorrect-parentheses-style",
-    "read-whole-file",
     "reimplemented-starmap",
     "single-line-implicit-string-concatenation",
     "undocumented-magic-method",
@@ -167,7 +170,6 @@ ignore = [
     "undocumented-public-init",
     "undocumented-public-method",
     "unspecified-encoding",
-    "write-whole-file",
 ]
 select = ["ALL"]
 task-tags = ["cspell"]
@@ -220,5 +222,5 @@ key-empty = "off"
 
 [[tool.tombi.schemas]]
 root = "tool.compwa.policy"
-path = "https://raw.githubusercontent.com/ComPWA/policy/0.10.7/compwa-policy.schema.json"
+path = "https://raw.githubusercontent.com/ComPWA/policy/0.10.13/compwa-policy.schema.json"
 include = ["pyproject.toml"]
